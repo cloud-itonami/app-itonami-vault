@@ -1,0 +1,86 @@
+{
+  "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-vault-v1",
+  "ontologyApiName": "cloudItonamiAppItonamiVault",
+  "ontologySha256": "104aba92dd265598c5f911ceb6b985073653f1be6ec2ccc8e09ace7aafffab0a",
+  "ontologyMetadataSha256": "14774d191544018677285612ef089df6af1677cbb021a4e31be16696e4484390",
+  "sdkTreeSha256": "18751b647e70094a99c878841df480789fff2cd5d6b0c9bd51f9908f8acbef63",
+  "fileCount": 19,
+  "files": [
+    {
+      "path": "sdk/OntologyMetadata.ts",
+      "sha256": "513c61448f4d385d23da88c5fd21fb9a6e2a163f6ace4ca15c0891ced0ac6e8d"
+    },
+    {
+      "path": "sdk/index.ts",
+      "sha256": "f263ca77959b97880136b1c632dab2dbcde548913269a6e8b9584a2c8eceaaa8"
+    },
+    {
+      "path": "sdk/ontology/actions.ts",
+      "sha256": "ebf91b5534ee4dae16baa9cdb467d7253fbd2081b83a25ca327403582bb928f9"
+    },
+    {
+      "path": "sdk/ontology/actions/deployVaultWorker.ts",
+      "sha256": "50dc0ea61817fdab06a9618ec94487f662d5cb968bae6c497ecf7ea0631dbd71"
+    },
+    {
+      "path": "sdk/ontology/actions/enrollVaultMember.ts",
+      "sha256": "e87cbf9a14c77d6ded36f8c2074c91fc356740b9fef4143c115a577c34280e8a"
+    },
+    {
+      "path": "sdk/ontology/actions/lockSecretVault.ts",
+      "sha256": "76349d6e976099ccd901d0fd8c7f89fe3ce916827a9bd93a8a09b66c2be11959"
+    },
+    {
+      "path": "sdk/ontology/actions/revokeMemberKey.ts",
+      "sha256": "2e6adcd5d5046bfa5de64a4cbe382bc735d5a5d634ba645063360158ea8db09b"
+    },
+    {
+      "path": "sdk/ontology/actions/rotateVaultSecret.ts",
+      "sha256": "19b3ed71940e990491a1af02c2ab45a2b1726e7ead08b2923e2756fe1336e208"
+    },
+    {
+      "path": "sdk/ontology/agents.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    },
+    {
+      "path": "sdk/ontology/interfaces.ts",
+      "sha256": "880015bae18831f601d8d4b2bac91a534e2cc2b1b79c6e75658dbf90cf86e3b5"
+    },
+    {
+      "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
+      "sha256": "7dee4c035fa53390f137166f54b347a6e3587daaefbb5863a689383cb51d3fbd"
+    },
+    {
+      "path": "sdk/ontology/objects.ts",
+      "sha256": "15cb430ce046a13f93b820d70e160b1c8667d90d6f7269e12e24f9db6aadc614"
+    },
+    {
+      "path": "sdk/ontology/objects/AuditEntry.ts",
+      "sha256": "4ee0bb405bf310c25bd3a85b29b00453047d02aded0895094f8966eb27eb8d39"
+    },
+    {
+      "path": "sdk/ontology/objects/MemberKey.ts",
+      "sha256": "033ad7fd6213f083f5b84d7e413d074695b08612aee6de985c9c1b8b20da2556"
+    },
+    {
+      "path": "sdk/ontology/objects/SecretVault.ts",
+      "sha256": "b2cf30e49b869c763108ab0b68638f118af02bd3a5a4d0d34c379e6b1da90766"
+    },
+    {
+      "path": "sdk/ontology/objects/VaultDeployment.ts",
+      "sha256": "3dfafd1982fb5207668500274bda42fc5cd61da92e2165abe88f0de784dcb888"
+    },
+    {
+      "path": "sdk/ontology/objects/VaultMember.ts",
+      "sha256": "2c75417233bfba3efa9ce19eddd853ae8b8b058ad10170d3d16025ccf8bcc4cc"
+    },
+    {
+      "path": "sdk/ontology/objects/VaultSecret.ts",
+      "sha256": "f8db68b48e461f04da9337f68df34176a807498ea84edafa7ad93c2d6f13d830"
+    },
+    {
+      "path": "sdk/ontology/queries.ts",
+      "sha256": "8e609bb71c20b858c77f0e9f90bb1319db8477b13f9f965f1a1e18524bf50881"
+    }
+  ]
+}
