@@ -1,0 +1,116 @@
+; Pure Kotoba S-form Companion Ontology for cloud-itonami/app-itonami-vault
+; Conforms to kotoba/oac/v1 S-form (zero EDN reader tags, Data != Authority).
+; Primary executable OSDK SSOT: osdk/ontology.mts + osdk/runtime.mts
+
+(ontology cloud.itonami.itonamivault.ontology
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:status :active-companion)
+  (:as-of "2026-12-15")
+  (:authority "cloud-itonami/app-itonami-vault")
+  (:iri-base "https://itonami.cloud/ns/itonami-vault#")
+
+  (class :itonami-vault/VaultMember
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-vault/DomainGovernedArtifact])
+    (:primary-key :itonami-vault/entityId)
+    (:required [:itonami-vault/entityId :itonami-vault/memberHandle :itonami-vault/authnSubject :itonami-vault/memberRole :itonami-vault/enrollmentTimestamp :itonami-vault/isActive])
+    (:invariant "A member must hold an active, non-revoked key before any vault access is permitted.")
+    (:meaning "Governs which members may read or write secrets within a given vault."))
+
+  (class :itonami-vault/SecretVault
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-vault/DomainGovernedArtifact])
+    (:primary-key :itonami-vault/entityId)
+    (:required [:itonami-vault/entityId :itonami-vault/vaultName :itonami-vault/vaultNamespace :itonami-vault/encryptionAlgorithm :itonami-vault/isLocked])
+    (:invariant "Every secret rotation must produce a new version; old versions are retained for audit but are no longer decryptable.")
+    (:meaning "Manages the full lifecycle of a vault secret from creation through rotation to archival."))
+
+  (class :itonami-vault/VaultSecret
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-vault/DomainGovernedArtifact])
+    (:primary-key :itonami-vault/entityId)
+    (:required [:itonami-vault/entityId :itonami-vault/secretLabel :itonami-vault/secretType :itonami-vault/ciphertextLength :itonami-vault/versionCount :itonami-vault/lastRotatedAt])
+    (:invariant "Member keys are never stored in plaintext; only fingerprints and algorithm metadata are persisted.")
+    (:meaning "Defines the cryptographic boundary between a member's identity and the vault encryption material."))
+
+  (class :itonami-vault/MemberKey
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-vault/DomainGovernedArtifact])
+    (:primary-key :itonami-vault/entityId)
+    (:required [:itonami-vault/entityId :itonami-vault/keyFingerprint :itonami-vault/keyAlgorithm :itonami-vault/derivedAt :itonami-vault/isRevoked])
+    (:invariant "Audit entries are append-only; no update action may target an existing AuditEntry record.")
+    (:meaning "Ensures that audit log entries cannot be modified or deleted after creation."))
+
+  (class :itonami-vault/AuditEntry
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-vault/DomainGovernedArtifact])
+    (:primary-key :itonami-vault/entityId)
+    (:required [:itonami-vault/entityId :itonami-vault/actionType :itonami-vault/actorHandle :itonami-vault/occurredAt :itonami-vault/resourceRef :itonami-vault/success])
+    (:invariant "A deployment record must capture the compatibility date, D1 binding, and production flag at the time of deployment.")
+    (:meaning "Tracks the origin and configuration of each vault worker deployment."))
+
+  (class :itonami-vault/VaultDeployment
+    (:extends [:kotoba/Resource])
+    (:implements [:itonami-vault/DomainGovernedArtifact])
+    (:primary-key :itonami-vault/entityId)
+    (:required [:itonami-vault/entityId :itonami-vault/deploymentName :itonami-vault/compatibilityDate :itonami-vault/d1DatabaseId :itonami-vault/deployedAt :itonami-vault/isProduction])
+    (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
+    (:meaning "A deployed instance of the vault worker service, tracking Cloudflare Workers configuration and release state."))
+
+  (relation :itonami-vault/memberAccessesVault
+    (:from :itonami-vault/VaultMember)
+    (:to :itonami-vault/SecretVault)
+    (:foreign-key :itonami-vault/entityId))
+
+  (relation :itonami-vault/vaultContainsSecret
+    (:from :itonami-vault/SecretVault)
+    (:to :itonami-vault/VaultSecret)
+    (:foreign-key :itonami-vault/entityId))
+
+  (relation :itonami-vault/memberOwnsKey
+    (:from :itonami-vault/VaultMember)
+    (:to :itonami-vault/MemberKey)
+    (:foreign-key :itonami-vault/entityId))
+
+  (relation :itonami-vault/auditRecordsAction
+    (:from :itonami-vault/AuditEntry)
+    (:to :itonami-vault/VaultSecret)
+    (:foreign-key :itonami-vault/entityId))
+
+  (relation :itonami-vault/deploymentHostsVault
+    (:from :itonami-vault/VaultDeployment)
+    (:to :itonami-vault/SecretVault)
+    (:foreign-key :itonami-vault/entityId))
+
+  (action :itonami-vault/enroll-vault-member
+    (:target :itonami-vault/VaultMember)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Registers a new authenticated individual as a member of the vault system, assigning an initial role and generating a member key."))
+
+  (action :itonami-vault/rotate-vault-secret
+    (:target :itonami-vault/VaultSecret)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Generates a new version of an existing secret, re-encrypting it with the current member keys and incrementing the version count."))
+
+  (action :itonami-vault/revoke-member-key
+    (:target :itonami-vault/MemberKey)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Marks a member's cryptographic key as revoked, preventing further secret unwrapping by that key."))
+
+  (action :itonami-vault/lock-secret-vault
+    (:target :itonami-vault/SecretVault)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Sets the vault into a locked state, blocking all read and write operations until explicitly unlocked."))
+
+  (action :itonami-vault/deploy-vault-worker
+    (:target :itonami-vault/VaultDeployment)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Records a new deployment of the vault worker to Cloudflare Workers, capturing configuration and compatibility settings."))
+
+)
