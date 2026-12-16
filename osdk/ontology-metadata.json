@@ -2,7 +2,7 @@
   "actionTypes": {
     "deploy-vault-worker": {
       "apiName": "deploy-vault-worker",
-      "description": "Records a new deployment of the vault worker to Cloudflare Workers, capturing configuration and compatibility settings.",
+      "description": "Creates a new VaultDeployment record and triggers deployment of the Cloudflare Worker to the specified target environment.",
       "displayName": "Deploy Vault Worker",
       "operations": [
         {
@@ -11,13 +11,13 @@
         }
       ],
       "parameters": {
-        "compatibilityDate": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CompatibilityDate",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -29,30 +29,30 @@
           "required": true,
           "typeClasses": []
         },
-        "d1DatabaseId": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "D1DatabaseId",
-          "required": true,
-          "typeClasses": []
-        },
         "deployedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "DeployedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "deploymentDurationSeconds": {
+          "dataType": {
+            "type": "double"
+          },
+          "description": "",
+          "displayName": "DeploymentDurationSeconds",
           "required": false,
           "typeClasses": []
         },
-        "deploymentName": {
+        "deploymentTarget": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "DeploymentName",
+          "displayName": "DeploymentTarget",
           "required": true,
           "typeClasses": []
         },
@@ -136,12 +136,30 @@
             }
           }
         },
-        "isProduction": {
+        "isHealthy": {
           "dataType": {
             "type": "boolean"
           },
           "description": "",
-          "displayName": "IsProduction",
+          "displayName": "IsHealthy",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -162,6 +180,15 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
+        },
+        "workerName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "WorkerName",
+          "required": true,
+          "typeClasses": []
         }
       },
       "rid": "ri.action.deploy-vault-worker",
@@ -169,7 +196,7 @@
     },
     "enroll-vault-member": {
       "apiName": "enroll-vault-member",
-      "description": "Registers a new authenticated individual as a member of the vault system, assigning an initial role and generating a member key.",
+      "description": "Enrolls a new participant into the vault by creating a VaultMember record and issuing an initial MemberKey.",
       "displayName": "Enroll Vault Member",
       "operations": [
         {
@@ -178,13 +205,13 @@
         }
       ],
       "parameters": {
-        "authnSubject": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AuthnSubject",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -211,7 +238,7 @@
           },
           "description": "",
           "displayName": "EnrollmentTimestamp",
-          "required": false,
+          "required": true,
           "typeClasses": []
         },
         "entityId": {
@@ -294,6 +321,24 @@
           "required": false,
           "typeClasses": []
         },
+        "keyRotationCount": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "KeyRotationCount",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastSeenAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastSeenAt",
+          "required": false,
+          "typeClasses": []
+        },
         "memberHandle": {
           "dataType": {
             "type": "string"
@@ -303,13 +348,22 @@
           "required": true,
           "typeClasses": []
         },
-        "memberRole": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MemberRole",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -336,7 +390,7 @@
     },
     "lock-secret-vault": {
       "apiName": "lock-secret-vault",
-      "description": "Sets the vault into a locked state, blocking all read and write operations until explicitly unlocked.",
+      "description": "Sets the isLocked flag to true on the target SecretVault, preventing all secret read/write operations until unlocked.",
       "displayName": "Lock Secret Vault",
       "operations": [
         {
@@ -345,6 +399,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -449,6 +512,33 @@
           },
           "description": "",
           "displayName": "IsLocked",
+          "required": true,
+          "typeClasses": []
+        },
+        "lockedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LockedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -478,46 +568,55 @@
           "displayName": "VaultName",
           "required": true,
           "typeClasses": []
-        },
-        "vaultNamespace": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "VaultNamespace",
-          "required": true,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.lock-secret-vault",
       "status": "ACTIVE"
     },
-    "revoke-member-key": {
-      "apiName": "revoke-member-key",
-      "description": "Marks a member's cryptographic key as revoked, preventing further secret unwrapping by that key.",
-      "displayName": "Revoke Member Key",
+    "record-audit-entry": {
+      "apiName": "record-audit-entry",
+      "description": "Appends an immutable audit record capturing the outcome of a governed vault action.",
+      "displayName": "Record Audit Entry",
       "operations": [
         {
-          "objectTypeApiName": "MemberKey",
+          "objectTypeApiName": "AuditEntry",
           "type": "createObject"
         }
       ],
       "parameters": {
+        "actionType": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ActionType",
+          "required": true,
+          "typeClasses": []
+        },
+        "actorHandle": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ActorHandle",
+          "required": true,
+          "typeClasses": []
+        },
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
           "displayName": "CreatedAt",
-          "required": true,
-          "typeClasses": []
-        },
-        "derivedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DerivedAt",
           "required": true,
           "typeClasses": []
         },
@@ -601,6 +700,182 @@
             }
           }
         },
+        "occurredAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "OccurredAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "success": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "Success",
+          "required": false,
+          "typeClasses": []
+        },
+        "updatedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "UpdatedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "validationDigest": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ValidationDigest",
+          "required": true,
+          "typeClasses": []
+        }
+      },
+      "rid": "ri.action.record-audit-entry",
+      "status": "ACTIVE"
+    },
+    "revoke-member-key": {
+      "apiName": "revoke-member-key",
+      "description": "Marks the target MemberKey as revoked, immediately invalidating the holder's vault access.",
+      "displayName": "Revoke Member Key",
+      "operations": [
+        {
+          "objectTypeApiName": "MemberKey",
+          "type": "createObject"
+        }
+      ],
+      "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "createdAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "egressPermitted": {
+          "dataType": {
+            "type": "boolean"
+          },
+          "description": "",
+          "displayName": "EgressPermitted",
+          "required": true,
+          "typeClasses": []
+        },
+        "entityId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "EntityId",
+          "required": true,
+          "typeClasses": []
+        },
+        "executionMode": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "ExecutionMode",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "VALIDATE_ONLY",
+                    "value": "VALIDATE_ONLY"
+                  },
+                  {
+                    "displayName": "VALIDATE_AND_EXECUTE",
+                    "value": "VALIDATE_AND_EXECUTE"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
+        "expiresAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "ExpiresAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "governanceStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "GovernanceStatus",
+          "required": true,
+          "typeClasses": [],
+          "validation": {
+            "defaultValidation": {
+              "allowedValues": {
+                "options": [
+                  {
+                    "displayName": "admitted",
+                    "value": "admitted"
+                  },
+                  {
+                    "displayName": "passed",
+                    "value": "passed"
+                  },
+                  {
+                    "displayName": "recorded",
+                    "value": "recorded"
+                  },
+                  {
+                    "displayName": "blocked",
+                    "value": "blocked"
+                  }
+                ],
+                "otherValuesAllowed": false,
+                "type": "oneOf"
+              }
+            }
+          }
+        },
         "isRevoked": {
           "dataType": {
             "type": "boolean"
@@ -610,12 +885,12 @@
           "required": false,
           "typeClasses": []
         },
-        "keyAlgorithm": {
+        "issuedAt": {
           "dataType": {
-            "type": "string"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "KeyAlgorithm",
+          "displayName": "IssuedAt",
           "required": true,
           "typeClasses": []
         },
@@ -626,6 +901,33 @@
           "description": "",
           "displayName": "KeyFingerprint",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "revokedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "RevokedAt",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -652,7 +954,7 @@
     },
     "rotate-vault-secret": {
       "apiName": "rotate-vault-secret",
-      "description": "Generates a new version of an existing secret, re-encrypting it with the current member keys and incrementing the version count.",
+      "description": "Increments the currentVersion of the target VaultSecret and re-encrypts the secret material with a fresh key.",
       "displayName": "Rotate Vault Secret",
       "operations": [
         {
@@ -661,13 +963,13 @@
         }
       ],
       "parameters": {
-        "ciphertextLength": {
+        "canonicalTargetId": {
           "dataType": {
-            "type": "integer"
+            "type": "string"
           },
           "description": "",
-          "displayName": "CiphertextLength",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -676,6 +978,15 @@
           },
           "description": "",
           "displayName": "CreatedAt",
+          "required": true,
+          "typeClasses": []
+        },
+        "currentVersion": {
+          "dataType": {
+            "type": "integer"
+          },
+          "description": "",
+          "displayName": "CurrentVersion",
           "required": true,
           "typeClasses": []
         },
@@ -765,24 +1076,33 @@
           },
           "description": "",
           "displayName": "LastRotatedAt",
-          "required": false,
-          "typeClasses": []
-        },
-        "secretLabel": {
-          "dataType": {
-            "type": "string"
-          },
-          "description": "",
-          "displayName": "SecretLabel",
           "required": true,
           "typeClasses": []
         },
-        "secretType": {
+        "ontologyVerificationState": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "SecretType",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
+          "typeClasses": []
+        },
+        "secretName": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "SecretName",
           "required": true,
           "typeClasses": []
         },
@@ -803,15 +1123,6 @@
           "displayName": "ValidationDigest",
           "required": true,
           "typeClasses": []
-        },
-        "versionCount": {
-          "dataType": {
-            "type": "integer"
-          },
-          "description": "",
-          "displayName": "VersionCount",
-          "required": false,
-          "typeClasses": []
         }
       },
       "rid": "ri.action.rotate-vault-secret",
@@ -820,117 +1131,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-vault under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "AuditEntry": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -939,11 +1242,12 @@
       },
       "linkTypes": [
         {
-          "apiName": "auditedSecrets",
-          "cardinality": "MANY",
-          "displayName": "auditedSecrets",
-          "linkTypeRid": "ri.AuditEntry.audit-records-action.VaultSecret",
-          "objectTypeApiName": "VaultSecret",
+          "apiName": "sourceDeployment",
+          "cardinality": "ONE",
+          "displayName": "sourceDeployment",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.VaultDeployment.deployment-produced-audit.AuditEntry",
+          "objectTypeApiName": "VaultDeployment",
           "status": "ACTIVE"
         }
       ],
@@ -951,8 +1255,8 @@
         "aliases": [],
         "apiName": "AuditEntry",
         "datasources": [],
-        "description": "An immutable record of a vault operation such as secret access, rotation, or member change.",
-        "displayName": "Audit Log Entry",
+        "description": "An immutable audit log record capturing a governed action within the vault domain.",
+        "displayName": "Audit Entry",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -979,6 +1283,18 @@
             },
             "displayName": "ActorHandle",
             "rid": "ri.AuditEntry.actorHandle",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.AuditEntry.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1057,12 +1373,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "resourceRef": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ResourceRef",
-            "rid": "ri.AuditEntry.resourceRef",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.AuditEntry.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.AuditEntry.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1115,7 +1443,7 @@
     "MemberKey": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1124,11 +1452,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "ownerMember",
+          "apiName": "holderMember",
           "cardinality": "ONE",
-          "displayName": "ownerMember",
+          "displayName": "holderMember",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.VaultMember.member-owns-key.MemberKey",
+          "linkTypeRid": "ri.VaultMember.member-holds-key.MemberKey",
           "objectTypeApiName": "VaultMember",
           "status": "ACTIVE"
         }
@@ -1137,8 +1465,8 @@
         "aliases": [],
         "apiName": "MemberKey",
         "datasources": [],
-        "description": "A per-member encryption key used to derive or unwrap vault secrets via the member-key endpoint.",
-        "displayName": "Member Cryptographic Key",
+        "description": "A cryptographic key record bound to a vault member, used for envelope encryption and attestation.",
+        "displayName": "Member Key",
         "icon": {
           "color": "#2D72D2",
           "name": "cube",
@@ -1147,24 +1475,24 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "createdAt": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "timestamp"
+              "type": "string"
             },
-            "displayName": "CreatedAt",
-            "rid": "ri.MemberKey.createdAt",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.MemberKey.canonicalTargetId",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "derivedAt": {
+          "createdAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "DerivedAt",
-            "rid": "ri.MemberKey.derivedAt",
+            "displayName": "CreatedAt",
+            "rid": "ri.MemberKey.createdAt",
             "status": {
               "type": "active"
             },
@@ -1207,6 +1535,18 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "expiresAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "ExpiresAt",
+            "rid": "ri.MemberKey.expiresAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "governanceStatus": {
             "dataType": {
               "type": "string"
@@ -1231,12 +1571,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "keyAlgorithm": {
+          "issuedAt": {
             "dataType": {
-              "type": "string"
+              "type": "timestamp"
             },
-            "displayName": "KeyAlgorithm",
-            "rid": "ri.MemberKey.keyAlgorithm",
+            "displayName": "IssuedAt",
+            "rid": "ri.MemberKey.issuedAt",
             "status": {
               "type": "active"
             },
@@ -1249,6 +1589,42 @@
             },
             "displayName": "KeyFingerprint",
             "rid": "ri.MemberKey.keyFingerprint",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.MemberKey.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.MemberKey.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "revokedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "RevokedAt",
+            "rid": "ri.MemberKey.revokedAt",
             "status": {
               "type": "active"
             },
@@ -1289,7 +1665,7 @@
     "SecretVault": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1298,29 +1674,45 @@
       },
       "linkTypes": [
         {
-          "apiName": "accessedVaults",
-          "cardinality": "ONE",
-          "displayName": "accessedVaults",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.VaultMember.member-accesses-vault.SecretVault",
+          "apiName": "memberRecords",
+          "cardinality": "MANY",
+          "displayName": "memberRecords",
+          "linkTypeRid": "ri.SecretVault.vault-has-member.VaultMember",
           "objectTypeApiName": "VaultMember",
           "status": "ACTIVE"
         },
         {
-          "apiName": "containedSecrets",
+          "apiName": "secretRecords",
           "cardinality": "MANY",
-          "displayName": "containedSecrets",
+          "displayName": "secretRecords",
           "linkTypeRid": "ri.SecretVault.vault-contains-secret.VaultSecret",
           "objectTypeApiName": "VaultSecret",
           "status": "ACTIVE"
         },
         {
-          "apiName": "hostingDeployment",
-          "cardinality": "ONE",
-          "displayName": "hostingDeployment",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.VaultDeployment.deployment-hosts-vault.SecretVault",
+          "apiName": "deploymentRecords",
+          "cardinality": "MANY",
+          "displayName": "deploymentRecords",
+          "linkTypeRid": "ri.SecretVault.vault-has-deployment.VaultDeployment",
           "objectTypeApiName": "VaultDeployment",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-vault-to-repository-anchor.SecretVault",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-vault-to-canonical-parent.SecretVault",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1328,7 +1720,7 @@
         "aliases": [],
         "apiName": "SecretVault",
         "datasources": [],
-        "description": "A logical container that holds encrypted secrets and is governed by member access policies.",
+        "description": "A governed secret vault instance that stores encrypted secrets and enforces access policy.",
         "displayName": "Secret Vault",
         "icon": {
           "color": "#2D72D2",
@@ -1338,6 +1730,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.SecretVault.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1422,6 +1826,42 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "lockedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LockedAt",
+            "rid": "ri.SecretVault.lockedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.SecretVault.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.SecretVault.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "updatedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1457,18 +1897,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "vaultNamespace": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "VaultNamespace",
-            "rid": "ri.SecretVault.vaultNamespace",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.SecretVault",
@@ -1480,7 +1908,7 @@
     "VaultDeployment": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1489,11 +1917,20 @@
       },
       "linkTypes": [
         {
-          "apiName": "hostedVaults",
-          "cardinality": "MANY",
-          "displayName": "hostedVaults",
-          "linkTypeRid": "ri.VaultDeployment.deployment-hosts-vault.SecretVault",
+          "apiName": "parentVault",
+          "cardinality": "ONE",
+          "displayName": "parentVault",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SecretVault.vault-has-deployment.VaultDeployment",
           "objectTypeApiName": "SecretVault",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "auditRecords",
+          "cardinality": "MANY",
+          "displayName": "auditRecords",
+          "linkTypeRid": "ri.VaultDeployment.deployment-produced-audit.AuditEntry",
+          "objectTypeApiName": "AuditEntry",
           "status": "ACTIVE"
         }
       ],
@@ -1501,7 +1938,7 @@
         "aliases": [],
         "apiName": "VaultDeployment",
         "datasources": [],
-        "description": "A deployed instance of the vault worker service, tracking Cloudflare Workers configuration and release state.",
+        "description": "A deployment record tracking the lifecycle of a vault worker instance across environments.",
         "displayName": "Vault Deployment",
         "icon": {
           "color": "#2D72D2",
@@ -1511,12 +1948,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "compatibilityDate": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CompatibilityDate",
-            "rid": "ri.VaultDeployment.compatibilityDate",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VaultDeployment.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1535,18 +1972,6 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "d1DatabaseId": {
-            "dataType": {
-              "type": "string"
-            },
-            "displayName": "D1DatabaseId",
-            "rid": "ri.VaultDeployment.d1DatabaseId",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
           "deployedAt": {
             "dataType": {
               "type": "timestamp"
@@ -1559,12 +1984,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "deploymentName": {
+          "deploymentDurationSeconds": {
+            "dataType": {
+              "type": "double"
+            },
+            "displayName": "DeploymentDurationSeconds",
+            "rid": "ri.VaultDeployment.deploymentDurationSeconds",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "deploymentTarget": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "DeploymentName",
-            "rid": "ri.VaultDeployment.deploymentName",
+            "displayName": "DeploymentTarget",
+            "rid": "ri.VaultDeployment.deploymentTarget",
             "status": {
               "type": "active"
             },
@@ -1619,12 +2056,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isProduction": {
+          "isHealthy": {
             "dataType": {
               "type": "boolean"
             },
-            "displayName": "IsProduction",
-            "rid": "ri.VaultDeployment.isProduction",
+            "displayName": "IsHealthy",
+            "rid": "ri.VaultDeployment.isHealthy",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VaultDeployment.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VaultDeployment.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1654,6 +2115,18 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
+          },
+          "workerName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "WorkerName",
+            "rid": "ri.VaultDeployment.workerName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
           }
         },
         "rid": "ri.VaultDeployment",
@@ -1665,7 +2138,7 @@
     "VaultMember": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1674,18 +2147,19 @@
       },
       "linkTypes": [
         {
-          "apiName": "vaultMembers",
-          "cardinality": "MANY",
-          "displayName": "vaultMembers",
-          "linkTypeRid": "ri.VaultMember.member-accesses-vault.SecretVault",
+          "apiName": "parentVault",
+          "cardinality": "ONE",
+          "displayName": "parentVault",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.SecretVault.vault-has-member.VaultMember",
           "objectTypeApiName": "SecretVault",
           "status": "ACTIVE"
         },
         {
-          "apiName": "ownedKeys",
+          "apiName": "keyRecords",
           "cardinality": "MANY",
-          "displayName": "ownedKeys",
-          "linkTypeRid": "ri.VaultMember.member-owns-key.MemberKey",
+          "displayName": "keyRecords",
+          "linkTypeRid": "ri.VaultMember.member-holds-key.MemberKey",
           "objectTypeApiName": "MemberKey",
           "status": "ACTIVE"
         }
@@ -1694,7 +2168,7 @@
         "aliases": [],
         "apiName": "VaultMember",
         "datasources": [],
-        "description": "An authenticated individual who holds access to one or more vaults within the Etzhayyim system.",
+        "description": "An enrolled participant who holds a cryptographic key granting access to a secret vault.",
         "displayName": "Vault Member",
         "icon": {
           "color": "#2D72D2",
@@ -1704,12 +2178,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "authnSubject": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AuthnSubject",
-            "rid": "ri.VaultMember.authnSubject",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VaultMember.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1800,6 +2274,30 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
+          "keyRotationCount": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "KeyRotationCount",
+            "rid": "ri.VaultMember.keyRotationCount",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastSeenAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastSeenAt",
+            "rid": "ri.VaultMember.lastSeenAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "memberHandle": {
             "dataType": {
               "type": "string"
@@ -1812,12 +2310,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "memberRole": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MemberRole",
-            "rid": "ri.VaultMember.memberRole",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VaultMember.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VaultMember.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1858,7 +2368,7 @@
     "VaultSecret": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1874,22 +2384,13 @@
           "linkTypeRid": "ri.SecretVault.vault-contains-secret.VaultSecret",
           "objectTypeApiName": "SecretVault",
           "status": "ACTIVE"
-        },
-        {
-          "apiName": "auditEntries",
-          "cardinality": "ONE",
-          "displayName": "auditEntries",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.AuditEntry.audit-records-action.VaultSecret",
-          "objectTypeApiName": "AuditEntry",
-          "status": "ACTIVE"
         }
       ],
       "objectType": {
         "aliases": [],
         "apiName": "VaultSecret",
         "datasources": [],
-        "description": "An individual encrypted secret stored within a vault, such as an API key, password, or token.",
+        "description": "An encrypted secret record stored within a vault, with versioning and rotation metadata.",
         "displayName": "Vault Secret",
         "icon": {
           "color": "#2D72D2",
@@ -1899,12 +2400,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "ciphertextLength": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "integer"
+              "type": "string"
             },
-            "displayName": "CiphertextLength",
-            "rid": "ri.VaultSecret.ciphertextLength",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VaultSecret.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1917,6 +2418,18 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.VaultSecret.createdAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "currentVersion": {
+            "dataType": {
+              "type": "integer"
+            },
+            "displayName": "CurrentVersion",
+            "rid": "ri.VaultSecret.currentVersion",
             "status": {
               "type": "active"
             },
@@ -1983,24 +2496,36 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "secretLabel": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SecretLabel",
-            "rid": "ri.VaultSecret.secretLabel",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VaultSecret.ontologyVerificationState",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "secretType": {
+          "repositoryAnchorId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "SecretType",
-            "rid": "ri.VaultSecret.secretType",
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VaultSecret.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "secretName": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "SecretName",
+            "rid": "ri.VaultSecret.secretName",
             "status": {
               "type": "active"
             },
@@ -2030,18 +2555,6 @@
             },
             "typeClasses": [],
             "visibility": "NORMAL"
-          },
-          "versionCount": {
-            "dataType": {
-              "type": "integer"
-            },
-            "displayName": "VersionCount",
-            "rid": "ri.VaultSecret.versionCount",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
           }
         },
         "rid": "ri.VaultSecret",
@@ -2049,54 +2562,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiVaultGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "itonamiVaultGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.itonami-vault-to-repository-anchor.SecretVault",
+          "objectTypeApiName": "SecretVault",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "itonamiVaultDomainItems",
+          "cardinality": "MANY",
+          "displayName": "itonamiVaultDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.itonami-vault-to-canonical-parent.SecretVault",
+          "objectTypeApiName": "SecretVault",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiVault",
-    "description": "Ontology for the Etzhayyim encrypted secret vault service, modeling members, vaults, secrets, cryptographic keys, and audit trails within the Itonami platform.",
-    "displayName": "Etzhayyim Vault Ontology",
+    "description": "Governed ontology for the Itonami secret vault platform covering vault lifecycle, member key management, secret rotation, deployment orchestration, and audit trail.",
+    "displayName": "Itonami Vault Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-vault-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

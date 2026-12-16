@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace deployVaultWorker {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    compatibilityDate: {
-      displayName: 'CompatibilityDate';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -23,20 +23,20 @@ export namespace deployVaultWorker {
       nullable: false;
       type: 'timestamp';
     };
-    d1DatabaseId: {
-      displayName: 'D1DatabaseId';
-      multiplicity: false;
-      nullable: false;
-      type: 'string';
-    };
     deployedAt: {
       displayName: 'DeployedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    deploymentName: {
-      displayName: 'DeploymentName';
+    deploymentDurationSeconds: {
+      displayName: 'DeploymentDurationSeconds';
+      multiplicity: false;
+      nullable: true;
+      type: 'double';
+    };
+    deploymentTarget: {
+      displayName: 'DeploymentTarget';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -65,11 +65,23 @@ export namespace deployVaultWorker {
       nullable: false;
       type: 'string';
     };
-    isProduction: {
-      displayName: 'IsProduction';
+    isHealthy: {
+      displayName: 'IsHealthy';
       multiplicity: false;
       nullable: true;
       type: 'boolean';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -83,21 +95,27 @@ export namespace deployVaultWorker {
       nullable: false;
       type: 'string';
     };
+    workerName: {
+      displayName: 'WorkerName';
+      multiplicity: false;
+      nullable: false;
+      type: 'string';
+    };
   };
 
   /**
-   * Records a new deployment of the vault worker to Cloudflare Workers, capturing configuration and compatibility settings.
+   * Creates a new VaultDeployment record and triggers deployment of the Cloudflare Worker to the specified target environment.
    */
   export interface Params {
-    readonly compatibilityDate: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly d1DatabaseId: ActionParam.PrimitiveType<'string'>;
+    readonly deployedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly deployedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly deploymentDurationSeconds?: ActionParam.PrimitiveType<'double'> | null;
 
-    readonly deploymentName: ActionParam.PrimitiveType<'string'>;
+    readonly deploymentTarget: ActionParam.PrimitiveType<'string'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -107,17 +125,23 @@ export namespace deployVaultWorker {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isProduction?: ActionParam.PrimitiveType<'boolean'> | null;
+    readonly isHealthy?: ActionParam.PrimitiveType<'boolean'> | null;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
+
+    readonly workerName: ActionParam.PrimitiveType<'string'>;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Records a new deployment of the vault worker to Cloudflare Workers, capturing configuration and compatibility settings.
+     * Creates a new VaultDeployment record and triggers deployment of the Cloudflare Worker to the specified target environment.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: deployVaultWorker.Params,
@@ -132,29 +156,32 @@ export namespace deployVaultWorker {
 }
 
 /**
- * Records a new deployment of the vault worker to Cloudflare Workers, capturing configuration and compatibility settings.
+ * Creates a new VaultDeployment record and triggers deployment of the Cloudflare Worker to the specified target environment.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} compatibilityDate
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"string">} d1DatabaseId
- * @param {ActionParam.PrimitiveType<"timestamp">} [deployedAt]
- * @param {ActionParam.PrimitiveType<"string">} deploymentName
+ * @param {ActionParam.PrimitiveType<"timestamp">} deployedAt
+ * @param {ActionParam.PrimitiveType<"double">} [deploymentDurationSeconds]
+ * @param {ActionParam.PrimitiveType<"string">} deploymentTarget
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} [isProduction]
+ * @param {ActionParam.PrimitiveType<"boolean">} [isHealthy]
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
+ * @param {ActionParam.PrimitiveType<"string">} workerName
  */
 export interface deployVaultWorker extends ActionDefinition<deployVaultWorker.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'deployVaultWorker';
-    description: 'Records a new deployment of the vault worker to Cloudflare Workers, capturing configuration and compatibility settings.';
+    description: 'Creates a new VaultDeployment record and triggers deployment of the Cloudflare Worker to the specified target environment.';
     displayName: 'Deploy Vault Worker';
     modifiedEntities: {
       VaultDeployment: {

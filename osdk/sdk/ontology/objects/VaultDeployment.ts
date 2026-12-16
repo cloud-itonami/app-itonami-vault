@@ -2,6 +2,7 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SecretVault } from './SecretVault.js';
+import type { AuditEntry } from './AuditEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,30 +18,34 @@ import type {
 
 export namespace VaultDeployment {
   export type PropertyKeys =
-    | 'compatibilityDate'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'd1DatabaseId'
     | 'deployedAt'
-    | 'deploymentName'
+    | 'deploymentDurationSeconds'
+    | 'deploymentTarget'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isProduction'
+    | 'isHealthy'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
-    | 'validationDigest';
+    | 'validationDigest'
+    | 'workerName';
 
   export interface Links {
-    readonly hostedVaults: SecretVault.ObjectSet;
+    readonly auditRecords: AuditEntry.ObjectSet;
+    readonly parentVault: $SingleLinkAccessor<SecretVault>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CompatibilityDate'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly compatibilityDate: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -50,21 +55,21 @@ export namespace VaultDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'D1DatabaseId'
-     */
-    readonly d1DatabaseId: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
      *   display name: 'DeployedAt'
      */
     readonly deployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DeploymentName'
+     *   display name: 'DeploymentDurationSeconds'
      */
-    readonly deploymentName: $PropType['string'] | undefined;
+    readonly deploymentDurationSeconds: $PropType['double'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'DeploymentTarget'
+     */
+    readonly deploymentTarget: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -92,9 +97,21 @@ export namespace VaultDeployment {
     /**
      *   property status: active
      *
-     *   display name: 'IsProduction'
+     *   display name: 'IsHealthy'
      */
-    readonly isProduction: $PropType['boolean'] | undefined;
+    readonly isHealthy: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -107,6 +124,12 @@ export namespace VaultDeployment {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'WorkerName'
+     */
+    readonly workerName: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -137,7 +160,7 @@ export interface VaultDeployment extends $ObjectTypeDefinition {
     strictProps: VaultDeployment.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VaultDeployment';
-    description: 'A deployed instance of the vault worker service, tracking Cloudflare Workers configuration and release state.';
+    description: 'A deployment record tracking the lifecycle of a vault worker instance across environments.';
     displayName: 'Vault Deployment';
     icon: {
       type: 'blueprint';
@@ -146,13 +169,14 @@ export interface VaultDeployment extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      hostedVaults: $ObjectMetadata.Link<SecretVault, true>;
+      auditRecords: $ObjectMetadata.Link<AuditEntry, true>;
+      parentVault: $ObjectMetadata.Link<SecretVault, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -161,9 +185,9 @@ export interface VaultDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompatibilityDate'
+       *   display name: 'CanonicalTargetId'
        */
-      compatibilityDate: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -173,21 +197,21 @@ export interface VaultDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'D1DatabaseId'
-       */
-      d1DatabaseId: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
        *   display name: 'DeployedAt'
        */
       deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DeploymentName'
+       *   display name: 'DeploymentDurationSeconds'
        */
-      deploymentName: $PropertyDef<'string', 'nullable', 'single'>;
+      deploymentDurationSeconds: $PropertyDef<'double', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'DeploymentTarget'
+       */
+      deploymentTarget: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,9 +239,21 @@ export interface VaultDeployment extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsProduction'
+       *   display name: 'IsHealthy'
        */
-      isProduction: $PropertyDef<'boolean', 'nullable', 'single'>;
+      isHealthy: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -230,6 +266,12 @@ export interface VaultDeployment extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'WorkerName'
+       */
+      workerName: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.VaultDeployment';
     status: 'ACTIVE';
