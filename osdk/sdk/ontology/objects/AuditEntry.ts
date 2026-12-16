@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { VaultSecret } from './VaultSecret.js';
+import type { VaultDeployment } from './VaultDeployment.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,19 +19,21 @@ export namespace AuditEntry {
   export type PropertyKeys =
     | 'actionType'
     | 'actorHandle'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'occurredAt'
-    | 'resourceRef'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'success'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly auditedSecrets: VaultSecret.ObjectSet;
+    readonly sourceDeployment: $SingleLinkAccessor<VaultDeployment>;
   }
 
   export interface Props {
@@ -47,6 +49,12 @@ export namespace AuditEntry {
      *   display name: 'ActorHandle'
      */
     readonly actorHandle: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -86,9 +94,15 @@ export namespace AuditEntry {
     /**
      *   property status: active
      *
-     *   display name: 'ResourceRef'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly resourceRef: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -137,8 +151,8 @@ export interface AuditEntry extends $ObjectTypeDefinition {
     strictProps: AuditEntry.StrictProps;
     requiredProps: 'entityId';
     apiName: 'AuditEntry';
-    description: 'An immutable record of a vault operation such as secret access, rotation, or member change.';
-    displayName: 'Audit Log Entry';
+    description: 'An immutable audit log record capturing a governed action within the vault domain.';
+    displayName: 'Audit Entry';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -146,13 +160,13 @@ export interface AuditEntry extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      auditedSecrets: $ObjectMetadata.Link<VaultSecret, true>;
+      sourceDeployment: $ObjectMetadata.Link<VaultDeployment, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -170,6 +184,12 @@ export interface AuditEntry extends $ObjectTypeDefinition {
        *   display name: 'ActorHandle'
        */
       actorHandle: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -209,9 +229,15 @@ export interface AuditEntry extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'ResourceRef'
+       *   display name: 'OntologyVerificationState'
        */
-      resourceRef: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

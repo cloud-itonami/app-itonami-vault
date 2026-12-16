@@ -4,6 +4,8 @@ import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { VaultMember } from './VaultMember.js';
 import type { VaultSecret } from './VaultSecret.js';
 import type { VaultDeployment } from './VaultDeployment.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,6 +21,7 @@ import type {
 
 export namespace SecretVault {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'encryptionAlgorithm'
@@ -26,18 +29,28 @@ export namespace SecretVault {
     | 'executionMode'
     | 'governanceStatus'
     | 'isLocked'
+    | 'lockedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
-    | 'vaultName'
-    | 'vaultNamespace';
+    | 'vaultName';
 
   export interface Links {
-    readonly accessedVaults: $SingleLinkAccessor<VaultMember>;
-    readonly containedSecrets: VaultSecret.ObjectSet;
-    readonly hostingDeployment: $SingleLinkAccessor<VaultDeployment>;
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
+    readonly deploymentRecords: VaultDeployment.ObjectSet;
+    readonly memberRecords: VaultMember.ObjectSet;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly secretRecords: VaultSecret.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -83,6 +96,24 @@ export namespace SecretVault {
     /**
      *   property status: active
      *
+     *   display name: 'LockedAt'
+     */
+    readonly lockedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'UpdatedAt'
      */
     readonly updatedAt: $PropType['timestamp'] | undefined;
@@ -98,12 +129,6 @@ export namespace SecretVault {
      *   display name: 'VaultName'
      */
     readonly vaultName: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VaultNamespace'
-     */
-    readonly vaultNamespace: $PropType['string'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -134,7 +159,7 @@ export interface SecretVault extends $ObjectTypeDefinition {
     strictProps: SecretVault.StrictProps;
     requiredProps: 'entityId';
     apiName: 'SecretVault';
-    description: 'A logical container that holds encrypted secrets and is governed by member access policies.';
+    description: 'A governed secret vault instance that stores encrypted secrets and enforces access policy.';
     displayName: 'Secret Vault';
     icon: {
       type: 'blueprint';
@@ -143,20 +168,28 @@ export interface SecretVault extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      accessedVaults: $ObjectMetadata.Link<VaultMember, false>;
-      containedSecrets: $ObjectMetadata.Link<VaultSecret, true>;
-      hostingDeployment: $ObjectMetadata.Link<VaultDeployment, false>;
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
+      deploymentRecords: $ObjectMetadata.Link<VaultDeployment, true>;
+      memberRecords: $ObjectMetadata.Link<VaultMember, true>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      secretRecords: $ObjectMetadata.Link<VaultSecret, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -202,6 +235,24 @@ export interface SecretVault extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'LockedAt'
+       */
+      lockedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'UpdatedAt'
        */
       updatedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
@@ -217,12 +268,6 @@ export interface SecretVault extends $ObjectTypeDefinition {
        *   display name: 'VaultName'
        */
       vaultName: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VaultNamespace'
-       */
-      vaultNamespace: $PropertyDef<'string', 'nullable', 'single'>;
     };
     rid: 'ri.SecretVault';
     status: 'ACTIVE';

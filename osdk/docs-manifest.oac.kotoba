@@ -1,0 +1,42 @@
+; Markdown Documentation OaC Manifest for cloud-itonami/app-itonami-vault
+; Metadata + SHA-256 index only (full-text-held: false, ADR-0093 safe).
+
+(ontology cloud.itonami.itonamivault.docs
+  (:version 1)
+  (:schema-version "kotoba/oac/v1")
+  (:authority "cloud-itonami/app-itonami-vault")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba"])
+  (:md-count 5)
+  (:full-text-held false)
+
+  (instance :gov/DocumentationArtifact :md/doc-1
+    (:md/path "AGENTS.md")
+    (:md/role :doc)
+    (:md/bytes 6156)
+    (:md/sha256 "5c36a43c5f51f59f20876e118d27b31ae3115e214ecd5eb5e6bec55dce48582c"))
+
+  (instance :gov/DocumentationArtifact :md/doc-2
+    (:md/path "DESIGN.md")
+    (:md/role :doc)
+    (:md/bytes 5666)
+    (:md/sha256 "1096f2511433b8c0447a3396ffe8423cd8f162c2f828abb672dd2f8c83def0e2"))
+
+  (instance :gov/DocumentationArtifact :md/doc-3
+    (:md/path "appview/README.md")
+    (:md/role :readme)
+    (:md/bytes 867)
+    (:md/sha256 "354fb6273e5d0ea1cb40e720b41124128361a1b89fc9d6c2bf9227c1975a05a3"))
+
+  (instance :gov/DocumentationArtifact :md/doc-4
+    (:md/path "appview/vault-extension-mcp-component/README.md")
+    (:md/role :readme)
+    (:md/bytes 607)
+    (:md/sha256 "1fafe31267ff88c6ecfbcca2c7d9f66480ad419620c2cce87c6661f792052aae"))
+
+  (instance :gov/DocumentationArtifact :md/doc-5
+    (:md/path "appview/vault-mcp-component/README.md")
+    (:md/role :readme)
+    (:md/bytes 653)
+    (:md/sha256 "dc2c68aa154b10e81f1551c863ed784a44d2b80ae89f529d88df2bfd5b18b447"))
+
+)

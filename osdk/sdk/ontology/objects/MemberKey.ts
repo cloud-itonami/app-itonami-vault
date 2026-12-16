@@ -17,35 +17,39 @@ import type {
 
 export namespace MemberKey {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'derivedAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
+    | 'expiresAt'
     | 'governanceStatus'
     | 'isRevoked'
-    | 'keyAlgorithm'
+    | 'issuedAt'
     | 'keyFingerprint'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'revokedAt'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly ownerMember: $SingleLinkAccessor<VaultMember>;
+    readonly holderMember: $SingleLinkAccessor<VaultMember>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'CreatedAt'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly createdAt: $PropType['timestamp'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'DerivedAt'
+     *   display name: 'CreatedAt'
      */
-    readonly derivedAt: $PropType['timestamp'] | undefined;
+    readonly createdAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -67,6 +71,12 @@ export namespace MemberKey {
     /**
      *   property status: active
      *
+     *   display name: 'ExpiresAt'
+     */
+    readonly expiresAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'GovernanceStatus'
      */
     readonly governanceStatus: $PropType['string'] | undefined;
@@ -79,15 +89,33 @@ export namespace MemberKey {
     /**
      *   property status: active
      *
-     *   display name: 'KeyAlgorithm'
+     *   display name: 'IssuedAt'
      */
-    readonly keyAlgorithm: $PropType['string'] | undefined;
+    readonly issuedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'KeyFingerprint'
      */
     readonly keyFingerprint: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RevokedAt'
+     */
+    readonly revokedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -130,8 +158,8 @@ export interface MemberKey extends $ObjectTypeDefinition {
     strictProps: MemberKey.StrictProps;
     requiredProps: 'entityId';
     apiName: 'MemberKey';
-    description: 'A per-member encryption key used to derive or unwrap vault secrets via the member-key endpoint.';
-    displayName: 'Member Cryptographic Key';
+    description: 'A cryptographic key record bound to a vault member, used for envelope encryption and attestation.';
+    displayName: 'Member Key';
     icon: {
       type: 'blueprint';
       color: '#2D72D2';
@@ -139,13 +167,13 @@ export interface MemberKey extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ownerMember: $ObjectMetadata.Link<VaultMember, false>;
+      holderMember: $ObjectMetadata.Link<VaultMember, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -154,15 +182,15 @@ export interface MemberKey extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CreatedAt'
+       *   display name: 'CanonicalTargetId'
        */
-      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'DerivedAt'
+       *   display name: 'CreatedAt'
        */
-      derivedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,6 +212,12 @@ export interface MemberKey extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'ExpiresAt'
+       */
+      expiresAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'GovernanceStatus'
        */
       governanceStatus: $PropertyDef<'string', 'nullable', 'single'>;
@@ -196,15 +230,33 @@ export interface MemberKey extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'KeyAlgorithm'
+       *   display name: 'IssuedAt'
        */
-      keyAlgorithm: $PropertyDef<'string', 'nullable', 'single'>;
+      issuedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'KeyFingerprint'
        */
       keyFingerprint: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RevokedAt'
+       */
+      revokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *

@@ -11,10 +11,10 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace enrollVaultMember {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    authnSubject: {
-      displayName: 'AuthnSubject';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
     createdAt: {
@@ -32,7 +32,7 @@ export namespace enrollVaultMember {
     enrollmentTimestamp: {
       displayName: 'EnrollmentTimestamp';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
     entityId: {
@@ -59,16 +59,34 @@ export namespace enrollVaultMember {
       nullable: true;
       type: 'boolean';
     };
+    keyRotationCount: {
+      displayName: 'KeyRotationCount';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
+    };
+    lastSeenAt: {
+      displayName: 'LastSeenAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
+    };
     memberHandle: {
       displayName: 'MemberHandle';
       multiplicity: false;
       nullable: false;
       type: 'string';
     };
-    memberRole: {
-      displayName: 'MemberRole';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -86,16 +104,16 @@ export namespace enrollVaultMember {
   };
 
   /**
-   * Registers a new authenticated individual as a member of the vault system, assigning an initial role and generating a member key.
+   * Enrolls a new participant into the vault by creating a VaultMember record and issuing an initial MemberKey.
    */
   export interface Params {
-    readonly authnSubject: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly enrollmentTimestamp?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly enrollmentTimestamp: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly entityId: ActionParam.PrimitiveType<'string'>;
 
@@ -105,9 +123,15 @@ export namespace enrollVaultMember {
 
     readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
+    readonly keyRotationCount: ActionParam.PrimitiveType<'integer'>;
+
+    readonly lastSeenAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+
     readonly memberHandle: ActionParam.PrimitiveType<'string'>;
 
-    readonly memberRole: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -117,7 +141,7 @@ export namespace enrollVaultMember {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Registers a new authenticated individual as a member of the vault system, assigning an initial role and generating a member key.
+     * Enrolls a new participant into the vault by creating a VaultMember record and issuing an initial MemberKey.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: enrollVaultMember.Params,
@@ -132,29 +156,32 @@ export namespace enrollVaultMember {
 }
 
 /**
- * Registers a new authenticated individual as a member of the vault system, assigning an initial role and generating a member key.
+ * Enrolls a new participant into the vault by creating a VaultMember record and issuing an initial MemberKey.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"string">} authnSubject
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
- * @param {ActionParam.PrimitiveType<"timestamp">} [enrollmentTimestamp]
+ * @param {ActionParam.PrimitiveType<"timestamp">} enrollmentTimestamp
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"integer">} keyRotationCount
+ * @param {ActionParam.PrimitiveType<"timestamp">} [lastSeenAt]
  * @param {ActionParam.PrimitiveType<"string">} memberHandle
- * @param {ActionParam.PrimitiveType<"string">} memberRole
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface enrollVaultMember extends ActionDefinition<enrollVaultMember.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'enrollVaultMember';
-    description: 'Registers a new authenticated individual as a member of the vault system, assigning an initial role and generating a member key.';
+    description: 'Enrolls a new participant into the vault by creating a VaultMember record and issuing an initial MemberKey.';
     displayName: 'Enroll Vault Member';
     modifiedEntities: {
       VaultMember: {

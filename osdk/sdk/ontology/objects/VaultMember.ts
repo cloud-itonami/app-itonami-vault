@@ -18,7 +18,7 @@ import type {
 
 export namespace VaultMember {
   export type PropertyKeys =
-    | 'authnSubject'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'enrollmentTimestamp'
@@ -26,23 +26,26 @@ export namespace VaultMember {
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
+    | 'keyRotationCount'
+    | 'lastSeenAt'
     | 'memberHandle'
-    | 'memberRole'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly ownedKeys: MemberKey.ObjectSet;
-    readonly vaultMembers: SecretVault.ObjectSet;
+    readonly keyRecords: MemberKey.ObjectSet;
+    readonly parentVault: $SingleLinkAccessor<SecretVault>;
   }
 
   export interface Props {
     /**
      *   property status: active
      *
-     *   display name: 'AuthnSubject'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly authnSubject: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -88,15 +91,33 @@ export namespace VaultMember {
     /**
      *   property status: active
      *
+     *   display name: 'KeyRotationCount'
+     */
+    readonly keyRotationCount: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastSeenAt'
+     */
+    readonly lastSeenAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
      *   display name: 'MemberHandle'
      */
     readonly memberHandle: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MemberRole'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly memberRole: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +160,7 @@ export interface VaultMember extends $ObjectTypeDefinition {
     strictProps: VaultMember.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VaultMember';
-    description: 'An authenticated individual who holds access to one or more vaults within the Etzhayyim system.';
+    description: 'An enrolled participant who holds a cryptographic key granting access to a secret vault.';
     displayName: 'Vault Member';
     icon: {
       type: 'blueprint';
@@ -148,14 +169,14 @@ export interface VaultMember extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      ownedKeys: $ObjectMetadata.Link<MemberKey, true>;
-      vaultMembers: $ObjectMetadata.Link<SecretVault, true>;
+      keyRecords: $ObjectMetadata.Link<MemberKey, true>;
+      parentVault: $ObjectMetadata.Link<SecretVault, false>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
@@ -164,9 +185,9 @@ export interface VaultMember extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AuthnSubject'
+       *   display name: 'CanonicalTargetId'
        */
-      authnSubject: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -212,15 +233,33 @@ export interface VaultMember extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
+       *   display name: 'KeyRotationCount'
+       */
+      keyRotationCount: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastSeenAt'
+       */
+      lastSeenAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
        *   display name: 'MemberHandle'
        */
       memberHandle: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MemberRole'
+       *   display name: 'OntologyVerificationState'
        */
-      memberRole: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

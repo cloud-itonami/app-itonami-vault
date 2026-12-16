@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { SecretVault } from './SecretVault.js';
-import type { AuditEntry } from './AuditEntry.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,21 +17,21 @@ import type {
 
 export namespace VaultSecret {
   export type PropertyKeys =
-    | 'ciphertextLength'
+    | 'canonicalTargetId'
     | 'createdAt'
+    | 'currentVersion'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'lastRotatedAt'
-    | 'secretLabel'
-    | 'secretType'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'secretName'
     | 'updatedAt'
-    | 'validationDigest'
-    | 'versionCount';
+    | 'validationDigest';
 
   export interface Links {
-    readonly auditEntries: $SingleLinkAccessor<AuditEntry>;
     readonly parentVault: $SingleLinkAccessor<SecretVault>;
   }
 
@@ -40,15 +39,21 @@ export namespace VaultSecret {
     /**
      *   property status: active
      *
-     *   display name: 'CiphertextLength'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly ciphertextLength: $PropType['integer'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CurrentVersion'
+     */
+    readonly currentVersion: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
@@ -82,15 +87,21 @@ export namespace VaultSecret {
     /**
      *   property status: active
      *
-     *   display name: 'SecretLabel'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly secretLabel: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'SecretType'
+     *   display name: 'RepositoryAnchorId'
      */
-    readonly secretType: $PropType['string'] | undefined;
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'SecretName'
+     */
+    readonly secretName: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -103,12 +114,6 @@ export namespace VaultSecret {
      *   display name: 'ValidationDigest'
      */
     readonly validationDigest: $PropType['string'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'VersionCount'
-     */
-    readonly versionCount: $PropType['integer'] | undefined;
   }
   export type StrictProps = Props;
 
@@ -139,7 +144,7 @@ export interface VaultSecret extends $ObjectTypeDefinition {
     strictProps: VaultSecret.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VaultSecret';
-    description: 'An individual encrypted secret stored within a vault, such as an API key, password, or token.';
+    description: 'An encrypted secret record stored within a vault, with versioning and rotation metadata.';
     displayName: 'Vault Secret';
     icon: {
       type: 'blueprint';
@@ -148,13 +153,12 @@ export interface VaultSecret extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      auditEntries: $ObjectMetadata.Link<AuditEntry, false>;
       parentVault: $ObjectMetadata.Link<SecretVault, false>;
     };
     pluralDisplayName: '';
@@ -164,15 +168,21 @@ export interface VaultSecret extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CiphertextLength'
+       *   display name: 'CanonicalTargetId'
        */
-      ciphertextLength: $PropertyDef<'integer', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CurrentVersion'
+       */
+      currentVersion: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -206,15 +216,21 @@ export interface VaultSecret extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'SecretLabel'
+       *   display name: 'OntologyVerificationState'
        */
-      secretLabel: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'SecretType'
+       *   display name: 'RepositoryAnchorId'
        */
-      secretType: $PropertyDef<'string', 'nullable', 'single'>;
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'SecretName'
+       */
+      secretName: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -227,12 +243,6 @@ export interface VaultSecret extends $ObjectTypeDefinition {
        *   display name: 'ValidationDigest'
        */
       validationDigest: $PropertyDef<'string', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'VersionCount'
-       */
-      versionCount: $PropertyDef<'integer', 'nullable', 'single'>;
     };
     rid: 'ri.VaultSecret';
     status: 'ACTIVE';

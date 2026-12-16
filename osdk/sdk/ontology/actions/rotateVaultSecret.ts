@@ -11,17 +11,23 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace rotateVaultSecret {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
-    ciphertextLength: {
-      displayName: 'CiphertextLength';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
       multiplicity: false;
-      nullable: false;
-      type: 'integer';
+      nullable: true;
+      type: 'string';
     };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
+    };
+    currentVersion: {
+      displayName: 'CurrentVersion';
+      multiplicity: false;
+      nullable: false;
+      type: 'integer';
     };
     egressPermitted: {
       displayName: 'EgressPermitted';
@@ -50,17 +56,23 @@ export namespace rotateVaultSecret {
     lastRotatedAt: {
       displayName: 'LastRotatedAt';
       multiplicity: false;
-      nullable: true;
+      nullable: false;
       type: 'timestamp';
     };
-    secretLabel: {
-      displayName: 'SecretLabel';
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
       multiplicity: false;
-      nullable: false;
+      nullable: true;
       type: 'string';
     };
-    secretType: {
-      displayName: 'SecretType';
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    secretName: {
+      displayName: 'SecretName';
       multiplicity: false;
       nullable: false;
       type: 'string';
@@ -77,21 +89,17 @@ export namespace rotateVaultSecret {
       nullable: false;
       type: 'string';
     };
-    versionCount: {
-      displayName: 'VersionCount';
-      multiplicity: false;
-      nullable: true;
-      type: 'integer';
-    };
   };
 
   /**
-   * Generates a new version of an existing secret, re-encrypting it with the current member keys and incrementing the version count.
+   * Increments the currentVersion of the target VaultSecret and re-encrypts the secret material with a fresh key.
    */
   export interface Params {
-    readonly ciphertextLength: ActionParam.PrimitiveType<'integer'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly currentVersion: ActionParam.PrimitiveType<'integer'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -101,23 +109,23 @@ export namespace rotateVaultSecret {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastRotatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly lastRotatedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly secretLabel: ActionParam.PrimitiveType<'string'>;
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly secretType: ActionParam.PrimitiveType<'string'>;
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly secretName: ActionParam.PrimitiveType<'string'>;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly validationDigest: ActionParam.PrimitiveType<'string'>;
-
-    readonly versionCount?: ActionParam.PrimitiveType<'integer'> | null;
   }
 
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Generates a new version of an existing secret, re-encrypting it with the current member keys and incrementing the version count.
+     * Increments the currentVersion of the target VaultSecret and re-encrypts the secret material with a fresh key.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: rotateVaultSecret.Params,
@@ -132,29 +140,30 @@ export namespace rotateVaultSecret {
 }
 
 /**
- * Generates a new version of an existing secret, re-encrypting it with the current member keys and incrementing the version count.
+ * Increments the currentVersion of the target VaultSecret and re-encrypts the secret material with a fresh key.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
- * @param {ActionParam.PrimitiveType<"integer">} ciphertextLength
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
+ * @param {ActionParam.PrimitiveType<"integer">} currentVersion
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastRotatedAt]
- * @param {ActionParam.PrimitiveType<"string">} secretLabel
- * @param {ActionParam.PrimitiveType<"string">} secretType
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastRotatedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"string">} secretName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
- * @param {ActionParam.PrimitiveType<"integer">} [versionCount]
  */
 export interface rotateVaultSecret extends ActionDefinition<rotateVaultSecret.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'rotateVaultSecret';
-    description: 'Generates a new version of an existing secret, re-encrypting it with the current member keys and incrementing the version count.';
+    description: 'Increments the currentVersion of the target VaultSecret and re-encrypts the secret material with a fresh key.';
     displayName: 'Rotate Vault Secret';
     modifiedEntities: {
       VaultSecret: {

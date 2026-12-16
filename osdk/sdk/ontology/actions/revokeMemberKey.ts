@@ -11,14 +11,14 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace revokeMemberKey {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
-      multiplicity: false;
-      nullable: false;
-      type: 'timestamp';
-    };
-    derivedAt: {
-      displayName: 'DerivedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
@@ -41,6 +41,12 @@ export namespace revokeMemberKey {
       nullable: false;
       type: 'string';
     };
+    expiresAt: {
+      displayName: 'ExpiresAt';
+      multiplicity: false;
+      nullable: false;
+      type: 'timestamp';
+    };
     governanceStatus: {
       displayName: 'GovernanceStatus';
       multiplicity: false;
@@ -53,17 +59,35 @@ export namespace revokeMemberKey {
       nullable: true;
       type: 'boolean';
     };
-    keyAlgorithm: {
-      displayName: 'KeyAlgorithm';
+    issuedAt: {
+      displayName: 'IssuedAt';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     keyFingerprint: {
       displayName: 'KeyFingerprint';
       multiplicity: false;
       nullable: false;
       type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    revokedAt: {
+      displayName: 'RevokedAt';
+      multiplicity: false;
+      nullable: true;
+      type: 'timestamp';
     };
     updatedAt: {
       displayName: 'UpdatedAt';
@@ -80,12 +104,12 @@ export namespace revokeMemberKey {
   };
 
   /**
-   * Marks a member's cryptographic key as revoked, preventing further secret unwrapping by that key.
+   * Marks the target MemberKey as revoked, immediately invalidating the holder's vault access.
    */
   export interface Params {
-    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
 
-    readonly derivedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
 
@@ -93,13 +117,21 @@ export namespace revokeMemberKey {
 
     readonly executionMode: ActionParam.PrimitiveType<'string'>;
 
+    readonly expiresAt: ActionParam.PrimitiveType<'timestamp'>;
+
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
     readonly isRevoked?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly keyAlgorithm: ActionParam.PrimitiveType<'string'>;
+    readonly issuedAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly keyFingerprint: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly revokedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +141,7 @@ export namespace revokeMemberKey {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks a member's cryptographic key as revoked, preventing further secret unwrapping by that key.
+     * Marks the target MemberKey as revoked, immediately invalidating the holder's vault access.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: revokeMemberKey.Params,
@@ -124,28 +156,32 @@ export namespace revokeMemberKey {
 }
 
 /**
- * Marks a member's cryptographic key as revoked, preventing further secret unwrapping by that key.
+ * Marks the target MemberKey as revoked, immediately invalidating the holder's vault access.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
- * @param {ActionParam.PrimitiveType<"timestamp">} derivedAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
+ * @param {ActionParam.PrimitiveType<"timestamp">} expiresAt
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} [isRevoked]
- * @param {ActionParam.PrimitiveType<"string">} keyAlgorithm
+ * @param {ActionParam.PrimitiveType<"timestamp">} issuedAt
  * @param {ActionParam.PrimitiveType<"string">} keyFingerprint
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} [revokedAt]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface revokeMemberKey extends ActionDefinition<revokeMemberKey.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'revokeMemberKey';
-    description: "Marks a member's cryptographic key as revoked, preventing further secret unwrapping by that key.";
+    description: "Marks the target MemberKey as revoked, immediately invalidating the holder's vault access.";
     displayName: 'Revoke Member Key';
     modifiedEntities: {
       MemberKey: {
